@@ -52,7 +52,7 @@ const PRIVACY_ROWS = [
   {
     topic: "Message length",
     detail: "Notes stay brief and easy to read so feedback stays focused.",
-    summary: "5 to 300 characters",
+    summary: "2 to 500 characters",
   },
   {
     topic: "Account recovery",

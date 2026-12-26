@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowRight } from "lucide-react";
@@ -18,6 +18,11 @@ export default function HeroSection() {
   const router = useRouter();
   const [handle, setHandle] = useState("");
   const [bubbleSize, setBubbleSize] = useState(132);
+  const host = useSyncExternalStore(
+    () => () => {},
+    () => window.location.host,
+    () => "secretalley.app"
+  );
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)");
@@ -85,7 +90,7 @@ export default function HeroSection() {
                 htmlFor="hero-handle-input"
                 className="shrink-0 text-[15px] text-muted-foreground select-none sm:text-[14px]"
               >
-                secretalley.app/
+                {host}/
               </label>
               <input
                 id="hero-handle-input"

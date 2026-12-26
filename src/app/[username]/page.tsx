@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import axios, { AxiosError } from "axios";
-import { useCompletion } from "ai/react";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -23,15 +22,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/use-toast";
 import { messageSchema } from "@/schemas/messageSchema";
 import { APIResponse } from "@/types/APIResponse";
-import SuggestMessageLoading from "@/components/LoadingComponents/SuggestMessageLoading";
 import { BrandMark } from "@/components/BrandMark";
-
-const INITIAL_COMPLETION =
-  "What is a recent project you are proud of?||What is one book or film you recommend often?||What skill are you currently trying to improve?";
+import {
+  INITIAL_PROMPTS,
+  PROMPT_CATEGORIES,
+  pickPrompts,
+  type PromptCategory,
+} from "@/data/prompts";
 
 export default function ProfilePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<PromptCategory>("all");
+  const [suggestions, setSuggestions] = useState<string[]>(INITIAL_PROMPTS);
+  const seenPromptsRef = useRef<Set<string>>(new Set(INITIAL_PROMPTS));
   const { username } = useParams<{ username: string }>();
 
   const form = useForm<z.infer<typeof messageSchema>>({
@@ -68,32 +72,20 @@ export default function ProfilePage() {
     }
   };
 
-  const {
-    completion,
-    complete,
-    error,
-    isLoading: isSuggestLoading,
-  } = useCompletion({
-    api: "/api/suggest-messages",
-    initialCompletion: INITIAL_COMPLETION,
-  });
-
-  const fetchSuggestedMessages = async () => {
-    try {
-      await complete("");
-    } catch {
-      toast({
-        title: "Could not generate prompts",
-        description: "Please try again shortly.",
-        variant: "destructive",
-      });
+  const refreshPrompts = (category: PromptCategory = activeCategory) => {
+    const next = pickPrompts(category, 3, Array.from(seenPromptsRef.current));
+    if (seenPromptsRef.current.size > 70) {
+      seenPromptsRef.current = new Set(next);
+    } else {
+      for (const item of next) seenPromptsRef.current.add(item);
     }
+    setSuggestions(next);
   };
 
-  const suggestions = completion
-    .split("||")
-    .map((msg) => msg.trim())
-    .filter(Boolean);
+  const handleCategoryChange = (category: PromptCategory) => {
+    setActiveCategory(category);
+    refreshPrompts(category);
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -102,7 +94,7 @@ export default function ProfilePage() {
         <div className="mx-auto flex h-full w-full max-w-[1400px] items-center justify-between px-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.03em] text-foreground transition-opacity hover:opacity-80"
+            className="inline-flex min-h-10 items-center gap-2.5 text-[15px] font-semibold tracking-[-0.03em] text-foreground transition-opacity hover:opacity-80"
           >
             <BrandMark className="h-5 w-5 text-foreground" />
             <span>Secret Alley</span>
@@ -114,7 +106,7 @@ export default function ProfilePage() {
         </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-[680px] flex-1 px-6 py-12 md:py-20">
+      <main id="main" className="mx-auto w-full max-w-[680px] flex-1 px-6 py-10 md:py-20">
         <div className="mb-10">
           <p className="text-[14px] text-muted-foreground">@{username}</p>
           <h1 className="mt-2 text-[32px] leading-[1.1] font-[450] tracking-[-0.04em] text-foreground md:text-[40px] md:tracking-[-0.05em]">
@@ -184,7 +176,7 @@ export default function ProfilePage() {
           </form>
         </Form>
 
-        {/* Suggested prompts */}
+        {/* Instant curated prompts */}
         <section className="mt-14 border-t border-border pt-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -200,19 +192,38 @@ export default function ProfilePage() {
               type="button"
               variant="outline"
               size="sm"
-              disabled={isSuggestLoading}
-              onClick={fetchSuggestedMessages}
+              onClick={() => refreshPrompts(activeCategory)}
+              className="min-h-9"
             >
-              {isSuggestLoading && <Loader2 className="size-3.5 animate-spin" />}
+              <RefreshCw className="size-3.5" />
               New ideas
             </Button>
           </div>
 
-          {error && (
-            <p className="mt-4 text-[13px] text-destructive">
-              Could not load new ideas right now. You can still write your own message above.
-            </p>
-          )}
+          <div
+            role="group"
+            aria-label="Prompt categories"
+            className="mt-4 flex flex-wrap gap-2"
+          >
+            {PROMPT_CATEGORIES.map((category) => {
+              const isActive = activeCategory === category.id;
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => handleCategoryChange(category.id)}
+                  className={`inline-flex min-h-9 items-center rounded-full border px-3.5 text-[13px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:min-h-8 ${
+                    isActive
+                      ? "border-primary bg-primary font-medium text-primary-foreground"
+                      : "border-border bg-background text-muted-foreground hover:border-border-strong hover:text-foreground"
+                  }`}
+                >
+                  {category.label}
+                </button>
+              );
+            })}
+          </div>
 
           <div className="mt-5 divide-y divide-border border-y border-border">
             {suggestions.map((msg) => (
@@ -223,24 +234,17 @@ export default function ProfilePage() {
                   setValue("content", msg, { shouldValidate: true });
                   setSent(false);
                 }}
-                className="-mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-4 px-2 py-3.5 text-left text-[15px] leading-relaxed text-foreground transition-colors hover:bg-surface-secondary"
+                className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] items-center justify-between gap-4 px-2 py-3.5 text-left text-[15px] leading-relaxed text-foreground transition-colors hover:bg-surface-secondary"
               >
                 <span>{msg}</span>
                 <span className="shrink-0 text-[13px] text-muted-foreground">Use</span>
               </button>
             ))}
-
-            {isSuggestLoading && suggestions.length < 3 && (
-              <>
-                <SuggestMessageLoading />
-                {suggestions.length < 2 && <SuggestMessageLoading />}
-              </>
-            )}
           </div>
         </section>
 
         {/* Quiet bottom callout */}
-        <section className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-border pt-10 sm:flex-row sm:items-center">
+        <section className="mt-14 flex flex-col items-stretch justify-between gap-4 border-t border-border pt-10 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-[16px] font-medium tracking-[-0.02em] text-foreground">
               Want your own link?

@@ -129,7 +129,15 @@ export default function Footer() {
         <div className="flex flex-col gap-2 border-t border-border pt-6 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Secret Alley.</p>
           <p>
-            Made by <span className="text-foreground">@yash_zanzarukiya</span>
+            Made by{" "}
+            <Link
+              href="https://x.com/y_zanzarukiya"
+              target="_blank"
+              rel="noreferrer"
+              className="text-foreground underline-offset-4 transition-opacity hover:underline hover:opacity-80"
+            >
+              @y_zanzarukiya
+            </Link>
           </p>
         </div>
       </div>

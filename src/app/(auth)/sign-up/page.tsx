@@ -146,7 +146,7 @@ function SignUpContent() {
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}
-                    placeholder="alex_notes"
+                    placeholder="leerob"
                     onChange={(e) => {
                       field.onChange(e);
                       setUsername(e.target.value);
@@ -185,7 +185,7 @@ function SignUpContent() {
                   <Input
                     type="email"
                     autoComplete="email"
-                    placeholder="you@example.com"
+                    placeholder="leerob@acme.com"
                     {...field}
                   />
                 </FormControl>
@@ -204,7 +204,7 @@ function SignUpContent() {
                   <Input
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
-                    placeholder="At least 6 characters"
+                    placeholder="create your password (min 8 characters)"
                     {...field}
                   />
                 </FormControl>

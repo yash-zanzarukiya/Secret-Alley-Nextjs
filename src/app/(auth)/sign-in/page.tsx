@@ -109,7 +109,7 @@ export default function SignInPage() {
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}
-                    placeholder="you@example.com or your username"
+                    placeholder="Enter your username or email"
                   />
                 </FormControl>
                 <FormMessage />

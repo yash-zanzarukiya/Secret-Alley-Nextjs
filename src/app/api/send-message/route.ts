@@ -2,11 +2,17 @@ import UserModel from "@/model/User";
 import { APIResponse } from "@/helpers/APIResponse";
 import dbConnect from "@/lib/dbConnect";
 import { Message } from "@/model/User";
+import { messageSchema } from "@/schemas/messageSchema";
 
 export async function POST(request: Request) {
   await dbConnect();
   try {
     const { username, content } = await request.json();
+
+    const parsed = messageSchema.safeParse({ content });
+    if (!parsed.success) {
+      return APIResponse(400, parsed.error.issues[0]?.message ?? "Invalid message");
+    }
 
     const user = await UserModel.findOne({ username });
 

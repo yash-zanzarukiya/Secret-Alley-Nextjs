@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Trash2 } from "lucide-react";
 import initialMessages from "@/message.json";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,11 @@ export function LandingInteractivePreview() {
   const [accepting, setAccepting] = useState(true);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
+  const host = useSyncExternalStore(
+    () => () => {},
+    () => window.location.host,
+    () => "secretalley.app"
+  );
 
   const trimmedLength = draft.trim().length;
 
@@ -33,12 +38,12 @@ export function LandingInteractivePreview() {
       setError("Your inbox is paused. Flip the switch on to try sending a note.");
       return;
     }
-    if (trimmedLength < 5) {
-      setError("Write at least 5 characters.");
+    if (trimmedLength < 2) {
+      setError("Write at least 2 characters.");
       return;
     }
-    if (trimmedLength > 300) {
-      setError("Keep your note under 300 characters.");
+    if (trimmedLength > 500) {
+      setError("Keep your note under 500 characters.");
       return;
     }
 
@@ -69,7 +74,7 @@ export function LandingInteractivePreview() {
       <div className="border-b border-border p-5 md:p-6 lg:col-span-5 lg:border-r lg:border-b-0">
         <div className="mb-5">
           <p className="text-sm font-medium text-foreground">What your visitors see</p>
-          <p className="mt-1 text-[13px] text-muted-foreground">secretalley.app/alex</p>
+          <p className="mt-1 text-[13px] text-muted-foreground">{host}/alex</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -93,7 +98,7 @@ export function LandingInteractivePreview() {
                   : "This inbox is paused right now."
               }
               disabled={!accepting}
-              maxLength={300}
+              maxLength={500}
               className="min-h-28 resize-none"
             />
             <div className="flex items-center justify-between gap-2 text-[12px]">
@@ -104,7 +109,7 @@ export function LandingInteractivePreview() {
                     : "Paused. New messages are turned off.")}
               </span>
               <span className="shrink-0 text-muted-foreground tabular-nums">
-                {draft.length}/300
+                {draft.length}/500
               </span>
             </div>
           </div>
