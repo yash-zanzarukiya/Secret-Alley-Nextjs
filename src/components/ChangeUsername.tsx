@@ -44,24 +44,6 @@ function ChangeUsername({ username }: { username: string }) {
   const { toast } = useToast();
   const [debouncedUsername, setDebouncedUsername] = useDebounceValue(inputUsername, 500);
 
-  const checkUniqueUsername = async () => {
-    setIsChecking(true);
-    setMessage("");
-    try {
-      const response = await axios.get(`/api/check-username-unique?username=${inputUsername}`);
-      setMessage(response.data.message);
-      setIsUnique(response.data.data.isAvailable);
-    } catch (error) {
-      const axiosError = error as AxiosError<APIResponse>;
-      let errMessage = axiosError.response?.data?.message ?? "Error checking username ☹️";
-      if (inputUsername.length > 0) errMessage = "username must be of at-least 2 characters";
-      setMessage(errMessage);
-      setIsUnique(axiosError.response?.data?.data.isAvailable);
-    } finally {
-      setIsChecking(false);
-    }
-  };
-
   async function updateUsername() {
     setIsSubmitting(true);
     try {
@@ -86,9 +68,29 @@ function ChangeUsername({ username }: { username: string }) {
   }
 
   useEffect(() => {
-    if (inputUsername && inputUsername !== username) checkUniqueUsername();
-    else setMessage("");
-  }, [debouncedUsername]);
+    if (!debouncedUsername || debouncedUsername === username) return;
+    const checkUniqueUsername = async () => {
+      setIsChecking(true);
+      setMessage("");
+      try {
+        const response = await axios.get(
+          `/api/check-username-unique?username=${debouncedUsername}`
+        );
+        setMessage(response.data.message);
+        setIsUnique(response.data.data.isAvailable);
+      } catch (error) {
+        const axiosError = error as AxiosError<APIResponse>;
+        let errMessage = axiosError.response?.data?.message ?? "Error checking username ☹️";
+        if (debouncedUsername.length > 0)
+          errMessage = "username must be of at-least 2 characters";
+        setMessage(errMessage);
+        setIsUnique(axiosError.response?.data?.data.isAvailable);
+      } finally {
+        setIsChecking(false);
+      }
+    };
+    checkUniqueUsername();
+  }, [debouncedUsername, username]);
 
   return (
     isDialogOpen && (
@@ -108,7 +110,10 @@ function ChangeUsername({ username }: { username: string }) {
               </Label>
               <Input
                 name="username"
-                onChange={(e) => setInputUsername(e.target.value)}
+                onChange={(e) => {
+                  setInputUsername(e.target.value);
+                  if (!e.target.value || e.target.value === username) setMessage("");
+                }}
                 value={inputUsername}
                 className="col-span-3"
               />

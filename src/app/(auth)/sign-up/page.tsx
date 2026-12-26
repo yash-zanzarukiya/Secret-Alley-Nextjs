@@ -57,11 +57,12 @@ function SignUpPage() {
   });
 
   useEffect(() => {
+    if (!debouncedUsername) return;
     const checkUsernameUnique = async () => {
       setIsUsernameChecking(true);
       setUsernameMessage("");
       try {
-        const response = await axios.get(`/api/check-username-unique?username=${username}`);
+        const response = await axios.get(`/api/check-username-unique?username=${debouncedUsername}`);
         setUsernameMessage(response.data.message);
         setIsUsernameAvailable(response.data.data.isAvailable);
       } catch (error) {
@@ -72,8 +73,7 @@ function SignUpPage() {
         setIsUsernameChecking(false);
       }
     };
-    if (username) checkUsernameUnique();
-    else setUsernameMessage("");
+    checkUsernameUnique();
   }, [debouncedUsername]);
 
   const handleSignUp = async (data: z.infer<typeof signUpSchema>) => {
@@ -144,6 +144,7 @@ function SignUpPage() {
                       onChange={(e) => {
                         field.onChange(e);
                         setUsername(e.target.value);
+                        if (!e.target.value) setUsernameMessage("");
                       }}
                       placeholder="Choose your username"
                     />
@@ -155,7 +156,7 @@ function SignUpPage() {
                     ) : (
                       username &&
                       usernameMessage && (
-                        <p
+                        <span
                           className={`text-sm ${
                             usernameMessage === "Username is available"
                               ? "text-green-500"
@@ -163,7 +164,7 @@ function SignUpPage() {
                           }`}
                         >
                           {usernameMessage}
-                        </p>
+                        </span>
                       )
                     )}
                   </FormDescription>
@@ -236,10 +237,10 @@ function SignUpPage() {
         </Form>
         {/* OR */}
         <div className="flex items-center">
-          <hr className="flex-grow border-t border-gray-300" />
+          <hr className="grow border-t border-gray-300" />
           <span className="px-3 text-black font-bold dark:text-gray-200">OR</span>
           {errorMessage}
-          <hr className="flex-grow border-t border-gray-300" />
+          <hr className="grow border-t border-gray-300" />
         </div>
         {/* Providers */}
         <div className="flex flex-col space-y-2 px-6">

@@ -2,7 +2,6 @@
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
 import { Button } from "./ui/button";
-import { User } from "next-auth";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
 import {
@@ -19,7 +18,7 @@ function Navbar() {
   const { setTheme } = useTheme();
 
   const { data: session } = useSession();
-  const user: User = session?.user;
+  const user = session?.user;
 
   return (
     <nav className="p-4 shadow-md bg-transparent">
@@ -27,7 +26,7 @@ function Navbar() {
         <Link href="/" className="text-xl font-bold mb-4 md:mb-0">
           <span className={`${pacifico.className} text-3xl`}>Secret Alley</span>
         </Link>
-        {session ? (
+        {user ? (
           <>
             <span className="mr-4">Welcome, {user.username || user.email}</span>
             <Button

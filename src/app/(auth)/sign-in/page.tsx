@@ -169,10 +169,10 @@ function SignInPage() {
 
         {/* OR */}
         <div className="flex items-center">
-          <hr className="flex-grow border-t border-gray-300" />
+          <hr className="grow border-t border-gray-300" />
           <span className="px-3 text-black font-bold dark:text-gray-200">OR</span>
           {errorMessage}
-          <hr className="flex-grow border-t border-gray-300" />
+          <hr className="grow border-t border-gray-300" />
         </div>
         {/* Providers */}
         <div className="flex flex-col space-y-2 px-6">

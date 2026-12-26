@@ -10,7 +10,7 @@ export async function PATCH(request: Request) {
     const session = await getServerSession(AuthOptions);
     const sessionUser = session?.user;
 
-    if (!session || !session.user) return APIResponse(401, "Not authenticated");
+    if (!session || !sessionUser) return APIResponse(401, "Not authenticated");
 
     const user = await UserModel.findOne({ _id: sessionUser._id });
 
