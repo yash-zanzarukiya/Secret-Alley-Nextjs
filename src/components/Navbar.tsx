@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -21,23 +21,33 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const user = session?.user;
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
   return (
     <header className="sticky top-0 z-40 h-16 w-full border-b border-border bg-background/95 backdrop-blur-xs">
       <div className="mx-auto flex h-full w-full max-w-[1400px] items-center justify-between gap-6 px-6">
         <div className="flex min-w-0 items-center gap-8">
           <Link
             href={user ? "/dashboard" : "/"}
-            className="inline-flex shrink-0 items-center gap-2.5 text-[15px] font-semibold tracking-[-0.03em] text-foreground transition-opacity hover:opacity-80"
+            className="inline-flex min-h-10 shrink-0 items-center gap-2.5 text-[15px] font-semibold tracking-[-0.03em] text-foreground transition-opacity hover:opacity-80"
           >
             <BrandMark className="h-5 w-5 text-foreground" />
             <span>Secret Alley</span>
           </Link>
 
           {!user && (
-            <nav
-              aria-label="Primary"
-              className="hidden items-center gap-6 md:flex"
-            >
+            <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
               {NAV_LINKS.map((item) => (
                 <Link
                   key={item.href}
@@ -66,8 +76,8 @@ export default function Navbar() {
               </Link>
               {user.username && (
                 <Link
-                  href={`/users/${user.username}`}
-                  className="font-mono text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+                  href={`/${user.username}`}
+                  className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                   @{user.username}
                 </Link>
@@ -97,72 +107,84 @@ export default function Navbar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          className="inline-flex size-9 items-center justify-center rounded-md border border-border text-foreground transition-colors hover:bg-surface-secondary md:hidden"
+          className="inline-flex size-11 items-center justify-center rounded-md border border-border text-foreground transition-colors hover:bg-surface-secondary md:hidden"
         >
-          {mobileOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-b border-border bg-background px-6 py-5 md:hidden">
-          <nav aria-label="Mobile" className="flex flex-col gap-3">
-            {user ? (
-              <>
-                <Link
-                  href="/dashboard"
-                  onClick={() => setMobileOpen(false)}
-                  className="py-1.5 text-sm font-medium text-foreground"
-                >
-                  Inbox
-                </Link>
-                {user.username && (
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-x-0 top-16 bottom-0 z-30 bg-black/45 md:hidden"
+          />
+          <div className="relative z-40 border-b border-border bg-background px-6 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden">
+            <nav aria-label="Mobile" className="flex flex-col">
+              {user ? (
+                <>
                   <Link
-                    href={`/users/${user.username}`}
+                    href="/dashboard"
                     onClick={() => setMobileOpen(false)}
-                    className="py-1.5 font-mono text-[13px] text-muted-foreground"
+                    className="flex min-h-12 items-center border-b border-border text-[15px] font-medium text-foreground"
                   >
-                    @{user.username}
+                    Inbox
                   </Link>
-                )}
-                <div className="pt-2">
-                  <Button
-                    onClick={() => signOut({ callbackUrl: "/" })}
-                    variant="outline"
-                    size="pill"
-                    className="w-full"
-                  >
-                    Sign out
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <>
-                {NAV_LINKS.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="py-1.5 text-sm text-muted-foreground hover:text-foreground"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-                <div className="mt-3 flex flex-col gap-2 border-t border-border pt-4">
-                  <Button asChild size="pill" className="w-full">
-                    <Link href="/sign-up" onClick={() => setMobileOpen(false)}>
-                      Create your link
+                  {user.username && (
+                    <Link
+                      href={`/${user.username}`}
+                      onClick={() => setMobileOpen(false)}
+                      className="flex min-h-12 items-center border-b border-border text-[15px] text-muted-foreground"
+                    >
+                      @{user.username}
                     </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="pill" className="w-full">
-                    <Link href="/sign-in" onClick={() => setMobileOpen(false)}>
-                      Sign in
+                  )}
+                  <div className="pt-5">
+                    <Button
+                      onClick={() => signOut({ callbackUrl: "/" })}
+                      variant="outline"
+                      size="pill-lg"
+                      className="h-12 w-full text-[15px]"
+                    >
+                      Sign out
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {NAV_LINKS.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="flex min-h-12 items-center border-b border-border text-[15px] text-foreground last-of-type:border-b-0"
+                    >
+                      {item.label}
                     </Link>
-                  </Button>
-                </div>
-              </>
-            )}
-          </nav>
-        </div>
+                  ))}
+                  <div className="mt-4 flex flex-col gap-2.5 border-t border-border pt-5">
+                    <Button asChild size="pill-lg" className="h-12 w-full text-[15px]">
+                      <Link href="/sign-up" onClick={() => setMobileOpen(false)}>
+                        Create your link
+                      </Link>
+                    </Button>
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="pill-lg"
+                      className="h-12 w-full text-[15px]"
+                    >
+                      <Link href="/sign-in" onClick={() => setMobileOpen(false)}>
+                        Sign in
+                      </Link>
+                    </Button>
+                  </div>
+                </>
+              )}
+            </nav>
+          </div>
+        </>
       )}
     </header>
   );

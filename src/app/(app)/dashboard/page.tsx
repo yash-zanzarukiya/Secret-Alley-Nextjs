@@ -133,7 +133,7 @@ export default function DashboardPage() {
   }
 
   const username = session.user.username || "";
-  const profilePath = `/users/${username}`;
+  const profilePath = `/${username}`;
   const profileURL = origin ? `${origin}${profilePath}` : profilePath;
 
   const copyToClipboard = () => {
@@ -210,16 +210,16 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:col-span-8">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-2 lg:col-span-8">
               <input
                 type="text"
                 value={profileURL}
                 readOnly
                 aria-label="Your shareable link"
-                className="h-10 w-full min-w-0 flex-1 rounded-md border border-border bg-surface-secondary px-3 text-[14px] text-foreground outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/15"
+                className="h-11 w-full min-w-0 flex-1 rounded-md border border-border bg-surface-secondary px-3 text-base text-foreground outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/15 md:h-10 md:text-sm"
               />
-              <div className="flex shrink-0 items-center gap-2">
-                <Button onClick={copyToClipboard} size="lg">
+              <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:items-center">
+                <Button onClick={copyToClipboard} size="lg" className="h-11 sm:h-10">
                   {copied ? (
                     <>
                       <Check className="size-4" />
@@ -232,7 +232,7 @@ export default function DashboardPage() {
                     </>
                   )}
                 </Button>
-                <Button asChild variant="outline" size="lg">
+                <Button asChild variant="outline" size="lg" className="h-11 sm:h-10">
                   <Link href={profilePath} target="_blank" rel="noreferrer">
                     View page ↗
                   </Link>

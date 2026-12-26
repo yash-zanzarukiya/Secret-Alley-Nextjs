@@ -87,7 +87,12 @@ export default function VerifyCodePage() {
               <FormItem className="flex flex-col items-start gap-3">
                 <FormLabel>6-digit code</FormLabel>
                 <FormControl>
-                  <InputOTP maxLength={6} {...field}>
+                  <InputOTP
+                    maxLength={6}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    {...field}
+                  >
                     <InputOTPGroup>
                       <InputOTPSlot index={0} />
                       <InputOTPSlot index={1} />

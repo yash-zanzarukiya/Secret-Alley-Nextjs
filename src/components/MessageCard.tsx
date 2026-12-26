@@ -76,9 +76,9 @@ export default function MessageCard({ message, onMessageDelete }: MessageCardPro
               variant="ghost"
               size="icon-xs"
               aria-label="Delete message"
-              className="text-muted-foreground hover:text-destructive"
+              className="-mr-1.5 size-10 text-muted-foreground hover:text-destructive md:mr-0 md:size-7"
             >
-              <Trash2 className="size-3.5" />
+              <Trash2 className="size-4 md:size-3.5" />
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>

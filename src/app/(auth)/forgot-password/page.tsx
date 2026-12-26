@@ -86,7 +86,13 @@ export default function ForgotPasswordPage() {
               <FormItem>
                 <FormLabel>Email or username</FormLabel>
                 <FormControl>
-                  <Input {...field} placeholder="you@example.com or your username" />
+                  <Input
+                    {...field}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder="you@example.com or your username"
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

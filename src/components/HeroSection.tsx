@@ -48,27 +48,27 @@ export default function HeroSection() {
       />
 
       {/* Centered statement */}
-      <div className="relative mx-auto flex w-full max-w-[1400px] flex-col items-center px-6 pt-16 pb-14 text-center sm:pt-24 sm:pb-16 lg:pt-28 lg:pb-20">
-        <BrandMark className="mb-7 h-10 w-10 text-foreground sm:h-11 sm:w-11" />
+      <div className="relative mx-auto flex w-full max-w-[1400px] flex-col items-center px-6 pt-12 pb-12 text-center sm:pt-24 sm:pb-16 lg:pt-28 lg:pb-20">
+        <BrandMark className="mb-6 h-10 w-10 text-foreground sm:mb-7 sm:h-11 sm:w-11" />
 
-        <h1 className="max-w-[15ch] text-[44px] leading-[0.97] font-[450] tracking-[-0.06em] text-balance text-foreground sm:text-[64px] lg:text-[76px]">
+        <h1 className="max-w-[15ch] text-[40px] leading-[0.98] font-[450] tracking-[-0.06em] text-balance text-foreground sm:text-[64px] lg:text-[76px]">
           Hear what people really think.
         </h1>
 
-        <p className="mt-6 max-w-[46ch] text-[17px] leading-[1.55] text-balance text-muted-foreground sm:text-[19px]">
+        <p className="mt-5 max-w-[46ch] text-[16px] leading-[1.55] text-balance text-muted-foreground sm:mt-6 sm:text-[19px]">
           Share one private link for honest, anonymous messages. No account needed to send. Pause
           or delete notes anytime.
         </p>
 
-        {/* Centered handle claim bar */}
-        <form onSubmit={handleSubmit} className="mt-9 w-full max-w-[500px]">
+        {/* Centered handle claim bar: compact secretalley.app/ prefix fits cleanly even on 360px phones */}
+        <form onSubmit={handleSubmit} className="mt-8 w-full max-w-[460px] sm:mt-9">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:border sm:border-border-strong sm:bg-background sm:p-1.5 sm:pl-5 sm:transition-colors sm:focus-within:border-foreground sm:focus-within:ring-2 sm:focus-within:ring-ring/15">
-            <div className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-full border border-border-strong bg-background px-4 focus-within:border-foreground focus-within:ring-2 focus-within:ring-ring/15 sm:h-10 sm:justify-start sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:focus-within:ring-0">
+            <div className="flex h-12 min-w-0 flex-1 items-center rounded-full border border-border-strong bg-background px-4 focus-within:border-foreground focus-within:ring-2 focus-within:ring-ring/15 sm:h-10 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:focus-within:ring-0">
               <label
                 htmlFor="hero-handle-input"
-                className="shrink-0 text-[14px] text-muted-foreground select-none"
+                className="shrink-0 text-[15px] text-muted-foreground select-none sm:text-[14px]"
               >
-                secretalley.app/users/
+                secretalley.app/
               </label>
               <input
                 id="hero-handle-input"
@@ -77,16 +77,18 @@ export default function HeroSection() {
                 onChange={(e) => setHandle(sanitizeHandle(e.target.value))}
                 placeholder="yourname"
                 autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
                 spellCheck={false}
                 aria-label="Choose your username for your Secret Alley link"
-                className="min-w-0 flex-1 bg-transparent text-[14px] font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
+                className="min-w-0 flex-1 bg-transparent text-base font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground/60 sm:text-sm"
               />
             </div>
 
             <Button
               type="submit"
               size="pill-lg"
-              className="h-11 w-full shrink-0 sm:h-10 sm:w-auto"
+              className="h-12 w-full shrink-0 text-[15px] sm:h-10 sm:w-auto sm:text-sm"
             >
               Create your link
               <ArrowRight className="size-3.5" />
@@ -95,12 +97,12 @@ export default function HeroSection() {
         </form>
 
         {/* Quiet secondary navigation */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[13px] text-muted-foreground">
-          <span>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[14px] text-muted-foreground sm:text-[13px]">
+          <span className="inline-flex min-h-9 items-center">
             Already have a link?{" "}
             <Link
               href="/sign-in"
-              className="font-medium text-foreground underline underline-offset-4 transition-opacity hover:opacity-80"
+              className="ml-1 font-medium text-foreground underline underline-offset-4 transition-opacity hover:opacity-80"
             >
               Sign in
             </Link>
@@ -108,7 +110,7 @@ export default function HeroSection() {
           <span className="h-3 w-px bg-border" aria-hidden="true" />
           <Link
             href="#try-it"
-            className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+            className="inline-flex min-h-9 items-center gap-1 transition-colors hover:text-foreground"
           >
             Try it live
             <ArrowDown className="size-3" />
@@ -120,7 +122,7 @@ export default function HeroSection() {
       <div className="relative border-t border-border bg-surface-secondary/50">
         <div className="mx-auto grid w-full max-w-[1400px] grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
           {SAMPLE_NOTES.map((note) => (
-            <div key={note.title} className="px-6 py-6 md:py-7">
+            <div key={note.title} className="px-6 py-5 md:py-7">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-[12px] font-medium text-muted-foreground">
                   {note.title}
@@ -129,8 +131,8 @@ export default function HeroSection() {
                   {note.received}
                 </span>
               </div>
-              <p className="mt-2.5 text-[14px] leading-relaxed text-foreground">
-                <span aria-hidden="true" className="-ms-[0.38em] text-muted-foreground">
+              <p className="mt-2 text-[15px] leading-relaxed text-foreground md:mt-2.5 md:text-[14px]">
+                <span aria-hidden="true" className="text-muted-foreground md:-ms-[0.38em]">
                   “
                 </span>
                 {note.content}

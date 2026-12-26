@@ -4,7 +4,7 @@ import { BrandMark } from "./BrandMark";
 export default function Footer() {
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-10 px-6 py-12 md:py-16">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-10 px-6 pt-12 pb-[max(3rem,env(safe-area-inset-bottom))] md:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-6">
           <div className="md:col-span-5">
             <Link
@@ -22,24 +22,36 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
             <div>
               <h3 className="text-[13px] font-medium text-foreground">Product</h3>
-              <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
+              <ul className="mt-3 space-y-1 text-sm text-muted-foreground md:space-y-2.5">
                 <li>
-                  <Link href="/#features" className="transition-colors hover:text-foreground">
+                  <Link
+                    href="/#features"
+                    className="inline-flex min-h-9 items-center transition-colors hover:text-foreground md:min-h-0"
+                  >
                     Features
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#how-it-works" className="transition-colors hover:text-foreground">
+                  <Link
+                    href="/#how-it-works"
+                    className="inline-flex min-h-9 items-center transition-colors hover:text-foreground md:min-h-0"
+                  >
                     How it works
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#try-it" className="transition-colors hover:text-foreground">
+                  <Link
+                    href="/#try-it"
+                    className="inline-flex min-h-9 items-center transition-colors hover:text-foreground md:min-h-0"
+                  >
                     Try it
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#privacy" className="transition-colors hover:text-foreground">
+                  <Link
+                    href="/#privacy"
+                    className="inline-flex min-h-9 items-center transition-colors hover:text-foreground md:min-h-0"
+                  >
                     Privacy
                   </Link>
                 </li>
@@ -48,21 +60,27 @@ export default function Footer() {
 
             <div>
               <h3 className="text-[13px] font-medium text-foreground">Account</h3>
-              <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
+              <ul className="mt-3 space-y-1 text-sm text-muted-foreground md:space-y-2.5">
                 <li>
-                  <Link href="/sign-up" className="transition-colors hover:text-foreground">
+                  <Link
+                    href="/sign-up"
+                    className="inline-flex min-h-9 items-center transition-colors hover:text-foreground md:min-h-0"
+                  >
                     Create your link
                   </Link>
                 </li>
                 <li>
-                  <Link href="/sign-in" className="transition-colors hover:text-foreground">
+                  <Link
+                    href="/sign-in"
+                    className="inline-flex min-h-9 items-center transition-colors hover:text-foreground md:min-h-0"
+                  >
                     Sign in
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/forgot-password"
-                    className="transition-colors hover:text-foreground"
+                    className="inline-flex min-h-9 items-center transition-colors hover:text-foreground md:min-h-0"
                   >
                     Reset password
                   </Link>
@@ -72,13 +90,13 @@ export default function Footer() {
 
             <div>
               <h3 className="text-[13px] font-medium text-foreground">Author</h3>
-              <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
+              <ul className="mt-3 space-y-1 text-sm text-muted-foreground md:space-y-2.5">
                 <li>
                   <Link
                     href="https://github.com/yash-zanzarukiya"
                     target="_blank"
                     rel="noreferrer"
-                    className="transition-colors hover:text-foreground"
+                    className="inline-flex min-h-9 items-center transition-colors hover:text-foreground md:min-h-0"
                   >
                     GitHub ↗
                   </Link>
@@ -88,7 +106,7 @@ export default function Footer() {
                     href="https://x.com/y_zanzarukiya"
                     target="_blank"
                     rel="noreferrer"
-                    className="transition-colors hover:text-foreground"
+                    className="inline-flex min-h-9 items-center transition-colors hover:text-foreground md:min-h-0"
                   >
                     X ↗
                   </Link>
@@ -98,7 +116,7 @@ export default function Footer() {
                     href="https://www.linkedin.com/in/yash-zanzarukiya"
                     target="_blank"
                     rel="noreferrer"
-                    className="transition-colors hover:text-foreground"
+                    className="inline-flex min-h-9 items-center transition-colors hover:text-foreground md:min-h-0"
                   >
                     LinkedIn ↗
                   </Link>

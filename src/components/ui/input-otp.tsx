@@ -16,7 +16,7 @@ function InputOTP({
     <OTPInput
       data-slot="input-otp"
       containerClassName={cn(
-        "flex items-center gap-2 has-disabled:opacity-50",
+        "flex w-full items-center gap-2 has-disabled:opacity-50",
         containerClassName
       )}
       className={cn("disabled:cursor-not-allowed", className)}
@@ -29,7 +29,7 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="input-otp-group"
-      className={cn("flex items-center", className)}
+      className={cn("flex w-full items-center sm:w-auto", className)}
       {...props}
     />
   )
@@ -50,7 +50,7 @@ function InputOTPSlot({
       data-slot="input-otp-slot"
       data-active={isActive}
       className={cn(
-        "relative flex h-11 w-11 items-center justify-center border-y border-r border-input bg-background font-mono text-base tabular-nums transition-colors outline-none first:rounded-l-md first:border-l last:rounded-r-md data-[active=true]:z-10 data-[active=true]:border-foreground data-[active=true]:ring-2 data-[active=true]:ring-ring/15 aria-invalid:border-destructive",
+        "relative flex h-12 flex-1 items-center justify-center border-y border-r border-input bg-background font-mono text-lg tabular-nums transition-colors outline-none first:rounded-l-md first:border-l last:rounded-r-md data-[active=true]:z-10 data-[active=true]:border-foreground data-[active=true]:ring-2 data-[active=true]:ring-ring/15 aria-invalid:border-destructive sm:h-11 sm:w-11 sm:flex-none sm:text-base",
         className
       )}
       {...props}

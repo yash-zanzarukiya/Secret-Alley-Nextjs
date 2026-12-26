@@ -69,7 +69,7 @@ export function LandingInteractivePreview() {
       <div className="border-b border-border p-5 md:p-6 lg:col-span-5 lg:border-r lg:border-b-0">
         <div className="mb-5">
           <p className="text-sm font-medium text-foreground">What your visitors see</p>
-          <p className="mt-1 text-[13px] text-muted-foreground">secretalley.app/users/alex</p>
+          <p className="mt-1 text-[13px] text-muted-foreground">secretalley.app/alex</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -109,7 +109,12 @@ export function LandingInteractivePreview() {
             </div>
           </div>
 
-          <Button type="submit" disabled={!accepting} size="pill" className="w-full sm:w-auto">
+          <Button
+            type="submit"
+            disabled={!accepting}
+            size="pill"
+            className="h-11 w-full sm:h-9 sm:w-auto"
+          >
             Send preview note
           </Button>
         </form>
@@ -162,9 +167,9 @@ export function LandingInteractivePreview() {
                   size="icon-sm"
                   onClick={() => handleDelete(item.id)}
                   aria-label={`Delete sample message: ${item.content}`}
-                  className="shrink-0 text-muted-foreground hover:text-destructive"
+                  className="-mr-1.5 size-10 shrink-0 text-muted-foreground hover:text-destructive md:mr-0 md:size-8"
                 >
-                  <Trash2 className="size-3.5" />
+                  <Trash2 className="size-4 md:size-3.5" />
                 </Button>
               </div>
             ))

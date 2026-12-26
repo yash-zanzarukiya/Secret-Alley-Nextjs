@@ -3,11 +3,17 @@ import dbConnect from "@/lib/dbConnect";
 import UserModel from "@/model/User";
 import { getServerSession } from "next-auth";
 import { AuthOptions } from "../auth/[...nextauth]/options";
+import { usernameValidation } from "@/schemas/signUpSchema";
 
 export async function POST(request: Request) {
   await dbConnect();
   try {
     const { username } = await request.json();
+
+    const usernameCheck = usernameValidation.safeParse(username);
+    if (!usernameCheck.success) {
+      return APIResponse(400, usernameCheck.error.issues[0]?.message ?? "Invalid username");
+    }
 
     const session = await getServerSession(AuthOptions);
     const sessionUser = session?.user;

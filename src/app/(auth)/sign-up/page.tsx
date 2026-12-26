@@ -143,6 +143,9 @@ function SignUpContent() {
                   <Input
                     {...field}
                     autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     placeholder="alex_notes"
                     onChange={(e) => {
                       field.onChange(e);

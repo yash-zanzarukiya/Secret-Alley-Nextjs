@@ -25,7 +25,7 @@ export function AuthShell({ title, description, children, footer }: AuthShellPro
 
       <main
         id="main"
-        className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center px-6 py-12"
+        className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-start px-6 pt-10 pb-12 sm:justify-center sm:py-12"
       >
         <div className="mb-8">
           <h1 className="text-[28px] leading-tight font-[450] tracking-[-0.04em] text-foreground sm:text-[32px]">

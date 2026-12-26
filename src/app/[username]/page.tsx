@@ -137,7 +137,7 @@ export default function ProfilePage() {
                     <Textarea
                       placeholder={`Write something honest, helpful, or curious for @${username}`}
                       maxLength={300}
-                      className="min-h-36 resize-none text-[15px]"
+                      className="min-h-36 resize-none"
                       {...field}
                       onChange={(e) => {
                         field.onChange(e);
@@ -157,11 +157,12 @@ export default function ProfilePage() {
               )}
             />
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-col items-stretch gap-3 pt-2 sm:flex-row sm:items-center sm:gap-4">
               <Button
                 type="submit"
                 size="pill-lg"
                 disabled={isSubmitting || inputMessage.trim().length < 5}
+                className="h-12 w-full text-[15px] sm:h-10 sm:w-auto sm:text-sm"
               >
                 {isSubmitting ? (
                   <>
@@ -248,7 +249,7 @@ export default function ProfilePage() {
               Make a private inbox in seconds and share it anywhere.
             </p>
           </div>
-          <Button asChild size="pill">
+          <Button asChild size="pill" className="h-11 w-full sm:h-9 sm:w-auto">
             <Link href="/sign-up">Create your link</Link>
           </Button>
         </section>

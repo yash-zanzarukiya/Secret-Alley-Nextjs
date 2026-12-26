@@ -17,7 +17,10 @@ export async function GET(request: Request) {
       username: searchParams.get("username"),
     };
     const result = usernameQuerySchema.safeParse(queryParams);
-    if (!result.success) return APIResponse(400, "", { isAvailable: false });
+    if (!result.success) {
+      const errorMessage = result.error.issues[0]?.message ?? "";
+      return APIResponse(400, errorMessage, { isAvailable: false });
+    }
 
     const { username } = result.data;
 

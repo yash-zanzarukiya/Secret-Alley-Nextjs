@@ -106,6 +106,9 @@ export default function SignInPage() {
                   <Input
                     {...field}
                     autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     placeholder="you@example.com or your username"
                   />
                 </FormControl>

@@ -186,10 +186,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Privacy Table */}
+      {/* Privacy Section: stacked rows on mobile, semantic table on tablet/desktop */}
       <section id="privacy" className="scroll-mt-16 border-b border-border">
         <div className="mx-auto w-full max-w-[1400px] px-6 py-16 md:py-24 lg:py-28">
-          <div className="mb-10 max-w-[54rem]">
+          <div className="mb-8 max-w-[54rem] md:mb-10">
             <h2 className="text-[32px] leading-[1.1] font-[450] tracking-[-0.04em] text-balance text-foreground md:text-[48px] md:tracking-[-0.06em]">
               Plain answers about your privacy.
             </h2>
@@ -198,8 +198,26 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-[600px] border-collapse text-left">
+          {/* Mobile stacked layout — zero sideways scrolling or clipped text */}
+          <dl className="divide-y divide-border border-y border-border md:hidden">
+            {PRIVACY_ROWS.map((row) => (
+              <div key={row.topic} className="py-4">
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-[15px] font-medium text-foreground">{row.topic}</dt>
+                  <dd className="shrink-0 text-[12px] font-medium text-muted-foreground tabular-nums">
+                    {row.summary}
+                  </dd>
+                </div>
+                <dd className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
+                  {row.detail}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          {/* Desktop semantic table */}
+          <div className="hidden w-full overflow-x-auto md:block">
+            <table className="w-full border-collapse text-left">
               <caption className="sr-only">
                 Plain-language summary of privacy and account rules in Secret Alley
               </caption>
@@ -245,15 +263,12 @@ export default function LandingPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-[12px] text-muted-foreground sm:hidden">
-            Scroll sideways to see all columns.
-          </p>
         </div>
       </section>
 
       {/* Closing CTA */}
       <section>
-        <div className="mx-auto flex w-full max-w-[1400px] flex-col items-start justify-between gap-6 px-6 py-16 md:flex-row md:items-center md:py-24">
+        <div className="mx-auto flex w-full max-w-[1400px] flex-col items-stretch justify-between gap-6 px-6 py-16 md:flex-row md:items-center md:py-24">
           <div className="max-w-[42rem]">
             <h2 className="text-[32px] leading-[1.1] font-[450] tracking-[-0.04em] text-foreground md:text-[40px] md:tracking-[-0.06em]">
               Start collecting honest notes today.
@@ -263,11 +278,16 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Button asChild size="pill">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+            <Button asChild size="pill" className="h-11 w-full sm:h-9 sm:w-auto">
               <Link href="/sign-up">Create your link</Link>
             </Button>
-            <Button asChild variant="outline" size="pill">
+            <Button
+              asChild
+              variant="outline"
+              size="pill"
+              className="h-11 w-full sm:h-9 sm:w-auto"
+            >
               <Link href="/sign-in">Sign in</Link>
             </Button>
           </div>

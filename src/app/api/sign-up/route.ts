@@ -3,12 +3,18 @@ import UserModel from "@/model/User";
 import bcrypt from "bcryptjs";
 import { sendEmailVerificationEmail } from "@/helpers/sendVerificationEmail";
 import { APIResponse } from "@/helpers/APIResponse";
+import { usernameValidation } from "@/schemas/signUpSchema";
 
 export async function POST(request: Request) {
   await dbConnect();
 
   try {
     const { username, email, password } = await request.json();
+
+    const usernameCheck = usernameValidation.safeParse(username);
+    if (!usernameCheck.success) {
+      return APIResponse(400, usernameCheck.error.issues[0]?.message ?? "Invalid username");
+    }
 
     const existingVerifiedUserByUsername = await UserModel.findOne({ username, isVerified: true });
     // if verified user exists with username; return response...
