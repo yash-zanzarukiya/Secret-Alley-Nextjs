@@ -21,10 +21,11 @@ export async function sendForgotPasswordEmail(
       otp: verifyCode,
     });
 
-    const info = await transporter.sendMail({
-      from: "tripurasuraa@gmail.com",
+    await transporter.sendMail({
+      from: process.env.MAILER_USER || "noreply@secretalley.app",
       to: email,
-      subject: "Forgot Password OTP",
+      subject: "Your Secret Alley password reset code",
+      text: `Hi @${username},\n\nEnter this 6-digit code to choose a new password for your Secret Alley account:\n\n${verifyCode}\n\nThis code expires in 10 minutes. If you did not request a reset, you can ignore this email.`,
       html: emailContent,
     });
 

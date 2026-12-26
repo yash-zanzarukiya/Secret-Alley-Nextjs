@@ -21,10 +21,11 @@ export async function sendEmailVerificationEmail(
       otp: verifyCode,
     });
 
-    const info = await transporter.sendMail({
-      from: "tripurasuraa@gmail.com",
+    await transporter.sendMail({
+      from: process.env.MAILER_USER || "noreply@secretalley.app",
       to: email,
-      subject: "Mystery feedback Verification Code",
+      subject: "Your Secret Alley confirmation code",
+      text: `Hi @${username},\n\nEnter this 6-digit code to confirm your email and activate your Secret Alley link:\n\n${verifyCode}\n\nThis code expires in 10 minutes. If you did not create an account, you can ignore this email.`,
       html: emailContent,
     });
 
@@ -40,31 +41,3 @@ export async function sendEmailVerificationEmail(
     };
   }
 }
-
-// import { resend } from "@/lib/resend";
-// import verificationEmail from "../../emails/verificationEmail";
-// import { APIResponse } from "@/types/APIResponse";
-
-// export async function sendVerificationEmail(
-//   email: string,
-//   username: string,
-//   verifyCode: string
-// ): Promise<APIResponse> {
-//   try {
-//     console.log("Sending email...");
-//     const { data, error } = await resend.emails.send({
-//       from: "Acme <onboarding@resend.dev>",
-//       // from: "ypzanzarukiya@gmail.com",
-//       to: email,
-//       subject: "Verification Code",
-//       react: verificationEmail({ username, otp: verifyCode }),
-//     });
-//     console.log({ data, error });
-//     if (!data)
-//       return { success: false, message: error?.message || "Failed to send verification email" };
-//     return { success: true, message: "Verification email sent successfully" };
-//   } catch (error) {
-//     console.error("Error sending verification Email");
-//     return { success: false, message: "Failed to send verification email" };
-//   }
-// }
