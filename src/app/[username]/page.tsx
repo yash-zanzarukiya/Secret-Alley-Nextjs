@@ -23,6 +23,7 @@ import { toast } from "@/components/ui/use-toast";
 import { messageSchema } from "@/schemas/messageSchema";
 import { APIResponse } from "@/types/APIResponse";
 import { BrandMark } from "@/components/BrandMark";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   INITIAL_PROMPTS,
   PROMPT_CATEGORIES,
@@ -100,9 +101,12 @@ export default function ProfilePage() {
             <span>Secret Alley</span>
           </Link>
 
-          <Button asChild variant="outline" size="pill">
-            <Link href="/sign-up">Create your link</Link>
-          </Button>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <Button asChild variant="outline" size="pill">
+              <Link href="/sign-up">Create your link</Link>
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -128,7 +132,7 @@ export default function ProfilePage() {
                   <FormControl>
                     <Textarea
                       placeholder={`Write something honest, helpful, or curious for @${username}`}
-                      maxLength={300}
+                      maxLength={500}
                       className="min-h-36 resize-none"
                       {...field}
                       onChange={(e) => {
@@ -142,7 +146,7 @@ export default function ProfilePage() {
                       <FormMessage />
                     </div>
                     <span className="shrink-0 text-[12px] text-muted-foreground tabular-nums">
-                      {inputMessage.length}/300
+                      {inputMessage.length}/500
                     </span>
                   </div>
                 </FormItem>
@@ -153,7 +157,7 @@ export default function ProfilePage() {
               <Button
                 type="submit"
                 size="pill-lg"
-                disabled={isSubmitting || inputMessage.trim().length < 5}
+                disabled={isSubmitting || inputMessage.trim().length < 2}
                 className="h-12 w-full text-[15px] sm:h-10 sm:w-auto sm:text-sm"
               >
                 {isSubmitting ? (

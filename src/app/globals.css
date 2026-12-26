@@ -136,6 +136,16 @@
     font-feature-settings: "kern" 1, "liga" 1;
     overflow-x: clip;
   }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
 
 .skip-link {

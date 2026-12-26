@@ -4,7 +4,9 @@ import AuthProvider from "@/context/AuthProvider";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeHotkey } from "@/components/ThemeHotkey";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -16,14 +18,15 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://secretalley.app";
+const siteUrl = getSiteUrl();
+const defaultTitle = "Secret Alley: Anonymous Messages and Feedback Link";
 const defaultDescription =
-  "Share one link and receive honest anonymous messages without anyone needing an account. Pause new notes or delete messages anytime from your private inbox.";
+  "Share one private link to receive honest, anonymous messages. No account needed to send. Pause or delete anytime.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Secret Alley",
+    default: defaultTitle,
     template: "%s · Secret Alley",
   },
   description: defaultDescription,
@@ -38,13 +41,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Secret Alley",
-    title: "Secret Alley: Hear what people really think.",
+    title: defaultTitle,
     description: defaultDescription,
-    url: "/",
+    url: siteUrl,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Secret Alley: Hear what people really think.",
+    title: defaultTitle,
     description: defaultDescription,
   },
 };
@@ -72,6 +75,7 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             {children}
+            <ThemeHotkey />
             <SpeedInsights />
             <Toaster />
           </ThemeProvider>

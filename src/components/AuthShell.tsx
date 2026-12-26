@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface AuthShellProps {
   title: string;
@@ -20,6 +21,7 @@ export function AuthShell({ title, description, children, footer }: AuthShellPro
             <BrandMark className="h-5 w-5 text-foreground" />
             <span>Secret Alley</span>
           </Link>
+          <ThemeToggle />
         </div>
       </header>
 
