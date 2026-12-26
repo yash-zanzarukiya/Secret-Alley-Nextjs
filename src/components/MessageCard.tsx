@@ -1,12 +1,7 @@
 "use client";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+
+import axios, { AxiosError } from "axios";
+import { Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,9 +14,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
 import { Message } from "@/model/User";
-import axios from "axios";
+import { APIResponse } from "@/types/APIResponse";
 import { useToast } from "./ui/use-toast";
 
 type MessageCardProp = {
@@ -29,51 +23,80 @@ type MessageCardProp = {
   onMessageDelete: (messageId: string) => void;
 };
 
-function MessageCard({ message, onMessageDelete }: MessageCardProp) {
+function formatMessageDate(value: Date | string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+export default function MessageCard({ message, onMessageDelete }: MessageCardProp) {
   const { toast } = useToast();
 
   const handleDeleteConfirm = async () => {
     try {
       const res = await axios.delete(`/api/delete-message/${message._id}`);
-      toast({ title: res.data.message });
-      onMessageDelete(message._id as string);
+      toast({
+        title: "Message deleted",
+        description: res.data?.message || "The note has been removed from your inbox.",
+      });
+      onMessageDelete(String(message._id));
     } catch (error) {
-      console.error(error);
+      const axiosError = error as AxiosError<APIResponse>;
+      toast({
+        title: "Could not delete message",
+        description: axiosError.response?.data?.message ?? "Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex justify-between gap-x-4">
-          <CardTitle className="text-xl">{message.content}</CardTitle>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="destructive" className="px-3 py-1">
-                <X className="size-5 p-0 m-0" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete your Message and remove
-                  your data from our servers.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteConfirm}>Continue</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-        <CardDescription>{new Date(message.createdAt).toDateString()}</CardDescription>
-      </CardHeader>
+    <article className="flex flex-col justify-between gap-5 rounded-lg border border-border bg-background p-5 transition-colors hover:border-border-strong">
+      <p className="text-[15px] leading-relaxed whitespace-pre-wrap text-foreground">
+        {message.content}
+      </p>
 
-      <CardContent></CardContent>
-    </Card>
+      <div className="flex items-center justify-between gap-4 border-t border-border pt-3.5">
+        <time
+          dateTime={new Date(message.createdAt).toISOString()}
+          className="text-[12px] text-muted-foreground tabular-nums"
+        >
+          {formatMessageDate(message.createdAt)}
+        </time>
+
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Delete message"
+              className="text-muted-foreground hover:text-destructive"
+            >
+              <Trash2 className="size-3.5" />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this message?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This removes the note permanently. You will not be able to bring it back.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep it</AlertDialogCancel>
+              <AlertDialogAction variant="destructive" onClick={handleDeleteConfirm}>
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    </article>
   );
 }
-
-export default MessageCard;

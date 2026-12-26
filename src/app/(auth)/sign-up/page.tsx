@@ -1,16 +1,21 @@
 "use client";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { signUpSchema } from "@/schemas/signUpSchema";
-import { useEffect, useState } from "react";
-import { useDebounceValue } from "usehooks-ts";
-import { useToast } from "@/components/ui/use-toast";
-import axios, { AxiosError } from "axios";
-import { APIResponse } from "@/types/APIResponse";
-import { useRouter } from "next/navigation";
 
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import axios, { AxiosError } from "axios";
+import { useDebounceValue } from "usehooks-ts";
+import { Loader2 } from "lucide-react";
+
+import googleSvg from "../../../../public/google.svg";
+import { AuthShell } from "@/components/AuthShell";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -21,31 +26,24 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Loader2 } from "lucide-react";
-import Link from "next/link";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import Image from "next/image";
-import googleSvg from "../../../../public/google.svg";
-import githubSvg from "../../../../public/github.svg";
-import twitterSvg from "../../../../public/twitter.svg";
-import { signIn } from "next-auth/react";
-import { Pacifico } from "next/font/google";
+import { useToast } from "@/components/ui/use-toast";
+import { signUpSchema } from "@/schemas/signUpSchema";
+import { APIResponse } from "@/types/APIResponse";
 
-const pacifico = Pacifico({ subsets: ["latin"], weight: "400", variable: "--font-pacifico" });
-
-function SignUpPage() {
+export default function SignUpPage() {
   const router = useRouter();
   const { toast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [providerError, setProviderError] = useState("");
 
   const [username, setUsername] = useState("");
   const [usernameMessage, setUsernameMessage] = useState("");
   const [isUsernameAvailable, setIsUsernameAvailable] = useState(true);
   const [isUsernameChecking, setIsUsernameChecking] = useState(false);
-  const [debouncedUsername, setDebouncedUsername] = useDebounceValue(username, 500);
+  const [debouncedUsername] = useDebounceValue(username, 450);
 
   const form = useForm<z.infer<typeof signUpSchema>>({
     resolver: zodResolver(signUpSchema),
@@ -62,13 +60,17 @@ function SignUpPage() {
       setIsUsernameChecking(true);
       setUsernameMessage("");
       try {
-        const response = await axios.get(`/api/check-username-unique?username=${debouncedUsername}`);
+        const response = await axios.get(
+          `/api/check-username-unique?username=${encodeURIComponent(debouncedUsername)}`
+        );
         setUsernameMessage(response.data.message);
-        setIsUsernameAvailable(response.data.data.isAvailable);
+        setIsUsernameAvailable(Boolean(response.data?.data?.isAvailable));
       } catch (error) {
         const axiosError = error as AxiosError<APIResponse>;
-        setUsernameMessage(axiosError.response?.data?.message ?? "Error checking username");
-        setIsUsernameAvailable(axiosError.response?.data?.data.isAvailable);
+        setUsernameMessage(
+          axiosError.response?.data?.message ?? "Could not check username availability."
+        );
+        setIsUsernameAvailable(false);
       } finally {
         setIsUsernameChecking(false);
       }
@@ -79,21 +81,18 @@ function SignUpPage() {
   const handleSignUp = async (data: z.infer<typeof signUpSchema>) => {
     setIsSubmitting(true);
     try {
-      const response = await axios.post("/api/sign-up", data);
+      await axios.post("/api/sign-up", data);
       toast({
-        title: "Sign Up Success",
-        description: "Account Created Successfully 🥳",
+        title: "Account created",
+        description: "Check your email for a six-digit verification code.",
       });
-      router.replace(`/verify/${username}`);
+      router.replace(`/verify/${encodeURIComponent(data.username)}`);
     } catch (error) {
-      console.error(error);
       const axiosError = error as AxiosError<APIResponse>;
-      const errMessage =
-        axiosError.response?.data?.message ??
-        "There was a problem with your sign-up. Please try again. ☹️";
       toast({
-        title: "Sign Up Failed",
-        description: errMessage,
+        title: "Could not create account",
+        description:
+          axiosError.response?.data?.message ?? "Please review your details and try again.",
         variant: "destructive",
       });
     } finally {
@@ -101,186 +100,184 @@ function SignUpPage() {
     }
   };
 
-  const [errorMessage, setErrorMessage] = useState("");
-
-  const handleSignInWithProvider = async (provider: any) => {
-    const result = await signIn(provider, { redirect: false });
-    console.log("result on sign in :", result);
-    if (result) {
-      setErrorMessage("User already exists with this email.");
-    } else setErrorMessage("");
+  const handleProviderSignIn = async (provider: "google" | "github") => {
+    setProviderError("");
+    try {
+      await signIn(provider, { callbackUrl: "/dashboard" });
+    } catch {
+      setProviderError("Could not start provider sign up. Please try again.");
+    }
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gradient-to-r from-black to-gray-700">
-      <div className="w-full max-w-xl p-8 pt-10 space-y-6 bg-white rounded-lg shadow-md">
-        {/* Headers */}
-        <div className="text-center">
-          <h1 className="text-4xl font-bold tracking-tighter lg:text-5xl mb-4">
-            Join
-            <Link
-              href={"/"}
-              className={`${pacifico.className} text-4xl lg:text-[2.6rem] tracking-normal font-bold ml-2`}
-            >
-              Secret Alley
-            </Link>
-          </h1>
-          <p>Sign up to start your anonymous adventure</p>
-        </div>
-        {/* Form */}
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSignUp)} className="space-y-6 px-6">
-            {/* Username */}
-            <FormField
-              control={form.control}
-              name="username"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Username</FormLabel>
-                  {/* Input field */}
-                  <FormControl>
-                    <Input
-                      {...field}
-                      onChange={(e) => {
-                        field.onChange(e);
-                        setUsername(e.target.value);
-                        if (!e.target.value) setUsernameMessage("");
-                      }}
-                      placeholder="Choose your username"
-                    />
-                  </FormControl>
-                  {/* Unique username check response */}
-                  <FormDescription>
-                    {isUsernameChecking ? (
-                      <Loader2 className=" animate-spin" />
-                    ) : (
-                      username &&
-                      usernameMessage && (
-                        <span
-                          className={`text-sm ${
-                            usernameMessage === "Username is available"
-                              ? "text-green-500"
-                              : "text-red-500"
-                          }`}
-                        >
-                          {usernameMessage}
-                        </span>
-                      )
-                    )}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {/* Email */}
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input type="email" placeholder="Enter your email" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {/* Password */}
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Create your password"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="flex items-center justify-between space-x-2">
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="show-password"
-                  onClick={() => {
-                    setShowPassword((pre) => !pre);
-                  }}
-                />
-                <Label htmlFor="show-password" className=" cursor-pointer">
-                  Show Password{" "}
-                </Label>
-              </div>
-            </div>
+    <AuthShell
+      title="Create your link"
+      description="Pick a username and start receiving anonymous messages."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link
+            href="/sign-in"
+            className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
+          >
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleSignUp)} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="username"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Username</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    autoComplete="username"
+                    placeholder="alex_notes"
+                    onChange={(e) => {
+                      field.onChange(e);
+                      setUsername(e.target.value);
+                      if (!e.target.value) setUsernameMessage("");
+                    }}
+                  />
+                </FormControl>
+                <FormDescription className="min-h-4 text-[13px]">
+                  {isUsernameChecking ? (
+                    <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                      <Loader2 className="size-3 animate-spin" />
+                      Checking availability
+                    </span>
+                  ) : username && usernameMessage ? (
+                    <span
+                      className={
+                        isUsernameAvailable ? "text-success" : "text-destructive"
+                      }
+                    >
+                      {usernameMessage}
+                    </span>
+                  ) : (
+                    <span>Letters, numbers, and underscores (2 to 20 characters).</span>
+                  )}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            {/* Submit button */}
-            <Button
-              type="submit"
-              disabled={isSubmitting || !isUsernameAvailable}
-              className="w-full"
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="At least 6 characters"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <div className="flex items-center gap-2 pt-1">
+            <Checkbox
+              id="show-password"
+              checked={showPassword}
+              onCheckedChange={(checked) => setShowPassword(Boolean(checked))}
+            />
+            <Label
+              htmlFor="show-password"
+              className="cursor-pointer font-normal text-muted-foreground"
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Please wait
-                </>
-              ) : (
-                "Sign Up"
-              )}
-            </Button>
-          </form>
-        </Form>
-        {/* OR */}
-        <div className="flex items-center">
-          <hr className="grow border-t border-gray-300" />
-          <span className="px-3 text-black font-bold dark:text-gray-200">OR</span>
-          {errorMessage}
-          <hr className="grow border-t border-gray-300" />
-        </div>
-        {/* Providers */}
-        <div className="flex flex-col space-y-2 px-6">
-          {/* Google */}
+              Show password
+            </Label>
+          </div>
+
           <Button
-            onClick={() => signIn("google")}
-            className="py-2 px-4 flex justify-center items-center bg-black hover:bg-gray-700 focus:ring-gray-500 focus:ring-offset-gray-200 text-white w-full transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-lg"
+            type="submit"
+            size="lg"
+            disabled={isSubmitting || !isUsernameAvailable}
+            className="w-full"
           >
-            <Image src={googleSvg} alt="google" className="size-7 mr-3"></Image>
-            Sign Up with Google
+            {isSubmitting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Creating account
+              </>
+            ) : (
+              "Create account"
+            )}
           </Button>
-          {/* GitHub */}
-          <Button
-            onClick={() => handleSignInWithProvider("github")}
-            className="py-2 px-4 flex justify-center items-center bg-black hover:bg-gray-700 focus:ring-gray-500 focus:ring-offset-gray-200 text-white w-full transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-lg"
-          >
-            <Image src={githubSvg} alt="google" className="mr-3"></Image>
-            Sign Up with Github
-          </Button>
-          {/* Twitter */}
-          {/* <Button
-            onClick={() => signIn("twitter")}
-            className="py-2 px-4 flex justify-center items-center bg-black hover:bg-gray-700 focus:ring-gray-500 focus:ring-offset-gray-200 text-white w-full transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-lg"
-          >
-            <Image src={twitterSvg} alt="google" className="mr-3"></Image>
-            &nbsp; Sign in with Twitter
-          </Button> */}
-        </div>
-        {/* Sign In */}
-        <div className="text-center mt-4">
-          <p>
-            Already a member?{" "}
-            <Link href="/sign-in" className="text-blue-600 hover:text-blue-800">
-              Sign in
-            </Link>
-          </p>
-        </div>
+        </form>
+      </Form>
+
+      <div className="relative flex items-center py-1">
+        <div className="grow border-t border-border" />
+        <span className="px-3 text-xs text-muted-foreground">or continue with</span>
+        <div className="grow border-t border-border" />
       </div>
-    </div>
+
+      {providerError && (
+        <p className="text-center text-[13px] text-destructive">{providerError}</p>
+      )}
+
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          onClick={() => handleProviderSignIn("google")}
+          className="w-full"
+        >
+          <Image src={googleSvg} alt="" width={16} height={16} className="size-4" />
+          Google
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          onClick={() => handleProviderSignIn("github")}
+          className="w-full"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+            className="size-4"
+          >
+            <path d="M12 .296c-6.627 0-12 5.372-12 12 0 5.302 3.438 9.8 8.206 11.387.6.111.82-.26.82-.577 0-.286-.011-1.231-.016-2.234-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.082-.729.082-.729 1.205.085 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.303-5.467-1.332-5.467-5.93 0-1.31.469-2.381 1.237-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.5 11.5 0 0 1 12 6.099c1.02.005 2.047.138 3.006.404 2.29-1.553 3.297-1.23 3.297-1.23.653 1.653.242 2.873.118 3.176.769.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.814 1.103.814 2.222 0 1.606-.014 2.898-.014 3.293 0 .319.216.694.824.576C20.565 22.092 24 17.592 24 12.296c0-6.628-5.373-12-12-12Z" />
+          </svg>
+          GitHub
+        </Button>
+      </div>
+    </AuthShell>
   );
 }
-
-export default SignUpPage;

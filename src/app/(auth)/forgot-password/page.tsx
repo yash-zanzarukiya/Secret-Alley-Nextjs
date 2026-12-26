@@ -1,36 +1,42 @@
 "use client";
-import { useToast } from "@/components/ui/use-toast";
-import { APIResponse } from "@/types/APIResponse";
-import axios, { AxiosError } from "axios";
+
+import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import axios, { AxiosError } from "axios";
+import { Loader2 } from "lucide-react";
+
+import { AuthShell } from "@/components/AuthShell";
 import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Loader2 } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useToast } from "@/components/ui/use-toast";
+import { APIResponse } from "@/types/APIResponse";
 
 const identifierSchema = z.object({
-  identifier: z.string(),
+  identifier: z.string().min(2, "Enter your username or email."),
 });
 
-function ForgotPasswordPage() {
+export default function ForgotPasswordPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof identifierSchema>>({
     resolver: zodResolver(identifierSchema),
+    defaultValues: {
+      identifier: "",
+    },
   });
 
   const handleResetPassword = async (data: z.infer<typeof identifierSchema>) => {
@@ -40,19 +46,17 @@ function ForgotPasswordPage() {
         identifier: data.identifier,
       });
       toast({
-        title: "OTP Sent Successfully",
-        description: "Please Enter the OTP sent to your email",
+        title: "Code sent",
+        description: "Enter the six-digit code sent to your email.",
       });
       const username = response.data.data.username;
-      router.replace(`/forgot-password/${username}`);
+      router.replace(`/forgot-password/${encodeURIComponent(username)}`);
     } catch (error) {
       const axiosError = error as AxiosError<APIResponse>;
-      const errMessage =
-        axiosError.response?.data?.message ??
-        "There was a problem with Sending OTP. Please try again. ☹️";
       toast({
-        title: "OTP Sending Failed",
-        description: errMessage,
+        title: "Could not send code",
+        description:
+          axiosError.response?.data?.message ?? "Please verify your details and try again.",
         variant: "destructive",
       });
     } finally {
@@ -61,51 +65,46 @@ function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-800">
-      <div className="w-full max-w-lg p-8 space-y-8 bg-white rounded-lg shadow-md">
-        {/* Headers */}
-        <div className="text-center">
-          <h1 className="text-4xl font-extrabold tracking-tight mb-6">Forgot Password</h1>
-          <h1 className="text-lg tracking-tight">
-            Enter your username or email to reset your password.
-          </h1>
-        </div>
-        {/* Form */}
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleResetPassword)} className="space-y-8">
-            {/* Username */}
-            <FormField
-              control={form.control}
-              name="identifier"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Username or Email</FormLabel>
-                  {/* Input field */}
-                  <FormControl>
-                    <Input {...field} placeholder="Please enter your username or email" />
-                  </FormControl>
-                  {/* Unique username check response */}
-                  <FormDescription></FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {/* Submit button */}
-            <Button type="submit" disabled={isSubmitting} className="w-full">
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Checking...
-                </>
-              ) : (
-                "Reset My Account Password"
-              )}
-            </Button>
-          </form>
-        </Form>
-      </div>
-    </div>
+    <AuthShell
+      title="Reset your password"
+      description="Enter your email or username and we will send you a 6-digit reset code."
+      footer={
+        <Link
+          href="/sign-in"
+          className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
+        >
+          Back to sign in
+        </Link>
+      }
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleResetPassword)} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="identifier"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email or username</FormLabel>
+                <FormControl>
+                  <Input {...field} placeholder="you@example.com or your username" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
+            {isSubmitting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Sending code
+              </>
+            ) : (
+              "Send reset code"
+            )}
+          </Button>
+        </form>
+      </Form>
+    </AuthShell>
   );
 }
-
-export default ForgotPasswordPage;

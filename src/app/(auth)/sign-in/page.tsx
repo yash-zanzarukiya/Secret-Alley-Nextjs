@@ -1,14 +1,19 @@
 "use client";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { useState } from "react";
-import { useToast } from "@/components/ui/use-toast";
-import { useRouter } from "next/navigation";
-import googleSvg from "../../../../public/google.svg";
-import githubSvg from "../../../../public/github.svg";
 
+import { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Loader2 } from "lucide-react";
+
+import googleSvg from "../../../../public/google.svg";
+import { AuthShell } from "@/components/AuthShell";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -18,22 +23,16 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Loader2 } from "lucide-react";
-import Link from "next/link";
-import { signInSchema } from "@/schemas/signInSchema";
-import { signIn } from "next-auth/react";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import Image from "next/image";
-import { Pacifico } from "next/font/google";
+import { useToast } from "@/components/ui/use-toast";
+import { signInSchema } from "@/schemas/signInSchema";
 
-const pacifico = Pacifico({ subsets: ["latin"], weight: "400", variable: "--font-pacifico" });
-
-function SignInPage() {
+export default function SignInPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [providerError, setProviderError] = useState("");
 
   const form = useForm<z.infer<typeof signInSchema>>({
     resolver: zodResolver(signInSchema),
@@ -45,6 +44,7 @@ function SignInPage() {
 
   const handleCredentialsSignIn = async (data: z.infer<typeof signInSchema>) => {
     setIsSubmitting(true);
+    setProviderError("");
     const result = await signIn("credentials", {
       redirect: false,
       identifier: data.identifier,
@@ -53,172 +53,158 @@ function SignInPage() {
     setIsSubmitting(false);
 
     if (result?.error) {
-      if (result.error === "CredentialsSignin") {
-        toast({
-          title: "Login Failed",
-          description: "Incorrect username or password",
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          title: "Error",
-          description: result.error,
-          variant: "destructive",
-        });
-      }
+      toast({
+        title: "Sign in failed",
+        description:
+          result.error === "CredentialsSignin"
+            ? "Incorrect username or password."
+            : result.error,
+        variant: "destructive",
+      });
+      return;
     }
 
-    if (result?.url) {
+    if (result?.ok) {
       router.replace("/dashboard");
     }
   };
 
-  const [errorMessage, setErrorMessage] = useState("");
-
-  const handleSignInWithProvider = async (provider: any) => {
-    const result = await signIn(provider, { redirect: false });
-    console.log("result on sign in :", result);
-    if (result) {
-      setErrorMessage("User already exists with this email.");
-    } else setErrorMessage("");
+  const handleProviderSignIn = async (provider: "google" | "github") => {
+    setProviderError("");
+    try {
+      await signIn(provider, { callbackUrl: "/dashboard" });
+    } catch {
+      setProviderError("Could not start provider sign in. Please try again.");
+    }
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gradient-to-r from-gray-700 to-black">
-      <div className="w-full max-w-xl p-8 px-10 pt-10 space-y-6 bg-white rounded-lg shadow-md">
-        {/* Headers */}
-        <div className="text-center">
-          <h1 className="mb-6">
-            <span className="text-4xl font-extrabold tracking-tighter lg:text-5xl">
-              Welcome Back In
-              <br />
-            </span>
-            <Link
-              href={"/"}
-              className={`${pacifico.className} text-4xl lg:text-[2.65rem] tracking-normal`}
-            >
-              Secret Alley
-            </Link>
-          </h1>
-          <p className="mb-4">Sign in to continue your secret conversations</p>
-        </div>
-        {/* Form */}
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleCredentialsSignIn)} className="space-y-6 px-6">
-            {/* identifier */}
-            <FormField
-              control={form.control}
-              name="identifier"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Username or Email</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Enter username or email" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {/* Password */}
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
+    <AuthShell
+      title="Welcome back"
+      description="Sign in to read your messages and manage your link."
+      footer={
+        <>
+          New here?{" "}
+          <Link
+            href="/sign-up"
+            className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
+          >
+            Create your link
+          </Link>
+        </>
+      }
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleCredentialsSignIn)} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="identifier"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email or username</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    autoComplete="username"
+                    placeholder="you@example.com or your username"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <div className="flex items-center justify-between">
                   <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Enter your password"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+                  <Link
+                    href="/forgot-password"
+                    className="text-[13px] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                  >
+                    Forgot password
+                  </Link>
+                </div>
+                <FormControl>
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <div className="flex items-center gap-2 pt-1">
+            <Checkbox
+              id="show-password"
+              checked={showPassword}
+              onCheckedChange={(checked) => setShowPassword(Boolean(checked))}
             />
-            <div className="flex items-center justify-between space-x-2">
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="show-password"
-                  onClick={() => {
-                    setShowPassword((pre) => !pre);
-                  }}
-                />
-                <Label htmlFor="show-password">Show Password </Label>
-              </div>
-              <p>
-                <Link href="/forgot-password" className="text-blue-600 hover:text-blue-800">
-                  forgot password?
-                </Link>
-              </p>
-            </div>
-            {/* Submit button */}
-            <Button type="submit" disabled={isSubmitting} className="w-full">
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Please wait
-                </>
-              ) : (
-                "Sign In"
-              )}
-            </Button>
-          </form>
-        </Form>
+            <Label htmlFor="show-password" className="cursor-pointer font-normal text-muted-foreground">
+              Show password
+            </Label>
+          </div>
 
-        {/* OR */}
-        <div className="flex items-center">
-          <hr className="grow border-t border-gray-300" />
-          <span className="px-3 text-black font-bold dark:text-gray-200">OR</span>
-          {errorMessage}
-          <hr className="grow border-t border-gray-300" />
-        </div>
-        {/* Providers */}
-        <div className="flex flex-col space-y-2 px-6">
-          {/* Google */}
-          <Button
-            onClick={() => signIn("google")}
-            className="py-2 px-4 flex justify-center items-center bg-black hover:bg-gray-700 focus:ring-gray-500 focus:ring-offset-gray-200 text-white w-full transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-lg"
-          >
-            <Image src={googleSvg} alt="google" className="size-7 mr-3"></Image>
-            Sign In with Google
+          <Button type="submit" disabled={isSubmitting} size="lg" className="w-full">
+            {isSubmitting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Signing in
+              </>
+            ) : (
+              "Sign in"
+            )}
           </Button>
-          {/* GitHub */}
-          <Button
-            onClick={() => handleSignInWithProvider("github")}
-            className="py-2 px-4 flex justify-center items-center bg-black hover:bg-gray-700 focus:ring-gray-500 focus:ring-offset-gray-200 text-white w-full transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-lg"
-          >
-            <Image src={githubSvg} alt="google" className="mr-3"></Image>
-            Sign In with Github
-          </Button>
-          {/* Twitter */}
-          {/* <Button
-            onClick={() => signIn("twitter")}
-            className="py-2 px-4 flex justify-center items-center bg-black hover:bg-gray-700 focus:ring-gray-500 focus:ring-offset-gray-200 text-white w-full transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-lg"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-              <path
-                fill="currentColor"
-                d="M8 2H1l8.26 11.015L1.45 22H4.1l6.388-7.349L16 22h7l-8.608-11.478L21.8 2h-2.65l-5.986 6.886zm9 18L5 4h2l12 16z"
-              />
-            </svg>
-            &nbsp; Sign in with Twitter
-          </Button> */}
-        </div>
+        </form>
+      </Form>
 
-        {/* Sign-up */}
-        <div className="text-center">
-          <p>
-            Not a member yet?{" "}
-            <Link href="/sign-up" className="text-blue-600 hover:text-blue-800">
-              Sign-up now
-            </Link>
-          </p>
-        </div>
+      <div className="relative flex items-center py-1">
+        <div className="grow border-t border-border" />
+        <span className="px-3 text-xs text-muted-foreground">or continue with</span>
+        <div className="grow border-t border-border" />
       </div>
-    </div>
+
+      {providerError && (
+        <p className="text-center text-[13px] text-destructive">{providerError}</p>
+      )}
+
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          onClick={() => handleProviderSignIn("google")}
+          className="w-full"
+        >
+          <Image src={googleSvg} alt="" width={16} height={16} className="size-4" />
+          Google
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          onClick={() => handleProviderSignIn("github")}
+          className="w-full"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+            className="size-4"
+          >
+            <path d="M12 .296c-6.627 0-12 5.372-12 12 0 5.302 3.438 9.8 8.206 11.387.6.111.82-.26.82-.577 0-.286-.011-1.231-.016-2.234-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.082-.729.082-.729 1.205.085 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.303-5.467-1.332-5.467-5.93 0-1.31.469-2.381 1.237-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.5 11.5 0 0 1 12 6.099c1.02.005 2.047.138 3.006.404 2.29-1.553 3.297-1.23 3.297-1.23.653 1.653.242 2.873.118 3.176.769.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.814 1.103.814 2.222 0 1.606-.014 2.898-.014 3.293 0 .319.216.694.824.576C20.565 22.092 24 17.592 24 12.296c0-6.628-5.373-12-12-12Z" />
+          </svg>
+          GitHub
+        </Button>
+      </div>
+    </AuthShell>
   );
 }
-
-export default SignInPage;

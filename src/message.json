@@ -1,17 +1,17 @@
 [
   {
-    "title": "Message from User123",
-    "content": "Hey, how are you doing today?",
-    "received": "10 minutes ago"
+    "title": "Feedback note",
+    "content": "Your talk today was easy to follow. Leaving a couple of extra minutes for questions at the end would make it even better.",
+    "received": "12m ago"
   },
   {
-    "title": "Message from SecretAdmirer",
-    "content": "I really liked your recent post!",
-    "received": "2 hours ago"
+    "title": "Question",
+    "content": "What book or podcast changed the way you think about your week?",
+    "received": "2h ago"
   },
   {
-    "title": "Message from MysteryGuest",
-    "content": "Do you have any book recommendations?",
-    "received": "1 day ago"
+    "title": "Appreciation",
+    "content": "Just wanted to say thanks for always keeping our group updates short and clear.",
+    "received": "1d ago"
   }
 ]
