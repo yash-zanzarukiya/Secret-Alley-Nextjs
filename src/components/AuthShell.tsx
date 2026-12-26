@@ -17,7 +17,7 @@ export function AuthShell({ title, description, children, footer }: AuthShellPro
             href="/"
             className="inline-flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.03em] text-foreground transition-opacity hover:opacity-80"
           >
-            <BrandMark className="h-4 w-4 text-foreground" />
+            <BrandMark className="h-5 w-5 text-foreground" />
             <span>Secret Alley</span>
           </Link>
         </div>

@@ -11,7 +11,7 @@ export default function Footer() {
               href="/"
               className="inline-flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.03em] text-foreground"
             >
-              <BrandMark className="h-4 w-4 text-foreground" />
+              <BrandMark className="h-5 w-5 text-foreground" />
               <span>Secret Alley</span>
             </Link>
             <p className="mt-3 max-w-[40ch] text-sm leading-relaxed text-muted-foreground">

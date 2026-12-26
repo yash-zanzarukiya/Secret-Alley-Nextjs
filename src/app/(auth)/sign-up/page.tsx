@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -31,15 +31,21 @@ import { useToast } from "@/components/ui/use-toast";
 import { signUpSchema } from "@/schemas/signUpSchema";
 import { APIResponse } from "@/types/APIResponse";
 
-export default function SignUpPage() {
+function SignUpContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
+
+  const initialUsername = (searchParams.get("username") || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, "")
+    .slice(0, 20);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [providerError, setProviderError] = useState("");
 
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(initialUsername);
   const [usernameMessage, setUsernameMessage] = useState("");
   const [isUsernameAvailable, setIsUsernameAvailable] = useState(true);
   const [isUsernameChecking, setIsUsernameChecking] = useState(false);
@@ -48,7 +54,7 @@ export default function SignUpPage() {
   const form = useForm<z.infer<typeof signUpSchema>>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
-      username: "",
+      username: initialUsername,
       email: "",
       password: "",
     },
@@ -84,7 +90,7 @@ export default function SignUpPage() {
       await axios.post("/api/sign-up", data);
       toast({
         title: "Account created",
-        description: "Check your email for a six-digit verification code.",
+        description: "Check your email for a 6-digit confirmation code.",
       });
       router.replace(`/verify/${encodeURIComponent(data.username)}`);
     } catch (error) {
@@ -105,7 +111,7 @@ export default function SignUpPage() {
     try {
       await signIn(provider, { callbackUrl: "/dashboard" });
     } catch {
-      setProviderError("Could not start provider sign up. Please try again.");
+      setProviderError("Could not start sign up. Please try again.");
     }
   };
 
@@ -153,9 +159,7 @@ export default function SignUpPage() {
                     </span>
                   ) : username && usernameMessage ? (
                     <span
-                      className={
-                        isUsernameAvailable ? "text-success" : "text-destructive"
-                      }
+                      className={isUsernameAvailable ? "text-success" : "text-destructive"}
                     >
                       {usernameMessage}
                     </span>
@@ -279,5 +283,19 @@ export default function SignUpPage() {
         </Button>
       </div>
     </AuthShell>
+  );
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-background">
+          <Loader2 className="size-4 animate-spin text-muted-foreground" />
+        </div>
+      }
+    >
+      <SignUpContent />
+    </Suspense>
   );
 }

@@ -2,10 +2,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/Footer";
 import LandingFlowDiagram from "@/components/LandingFlowDiagram";
-import {
-  HeroRouteProof,
-  LandingInteractivePreview,
-} from "@/components/LandingInteractivePreview";
+import HeroSection from "@/components/HeroSection";
+import { LandingInteractivePreview } from "@/components/LandingInteractivePreview";
 
 const STEPS = [
   {
@@ -67,46 +65,7 @@ export default function LandingPage() {
   return (
     <div className="bg-background text-foreground">
       {/* Opening Hero */}
-      <section className="relative border-b border-border">
-        <div
-          aria-hidden="true"
-          className="sa-hero-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px] opacity-55"
-          style={{
-            WebkitMaskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.18) 65%, transparent 100%)",
-            maskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.18) 65%, transparent 100%)",
-          }}
-        />
-
-        <div className="relative mx-auto w-full max-w-[1400px] px-6 py-16 md:py-24 lg:py-28">
-          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-6">
-            <div className="lg:col-span-7">
-              <h1 className="max-w-[14ch] text-[40px] leading-none font-[450] tracking-[-0.06em] text-foreground sm:text-[56px] lg:text-[64px]">
-                Anonymous feedback you control.
-              </h1>
-            </div>
-
-            <div className="lg:col-span-5">
-              <p className="max-w-[46ch] text-[18px] leading-[1.55] text-muted-foreground lg:text-[20px]">
-                Share one link and receive honest messages without anyone needing an account.
-                Pause new notes or delete messages anytime from your private inbox.
-              </p>
-
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Button asChild size="pill-lg">
-                  <Link href="/sign-up">Create your link</Link>
-                </Button>
-                <Button asChild variant="outline" size="pill-lg">
-                  <Link href="/sign-in">Sign in</Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          <HeroRouteProof />
-        </div>
-      </section>
+      <HeroSection />
 
       {/* Features Ruled Grid */}
       <section id="features" className="scroll-mt-16 border-b border-border">

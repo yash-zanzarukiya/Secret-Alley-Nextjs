@@ -16,6 +16,7 @@ import MessageCard from "@/components/MessageCard";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import Footer from "@/components/Footer";
+import { BrandMark } from "@/components/BrandMark";
 
 export default function DashboardPage() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -294,6 +295,7 @@ export default function DashboardPage() {
             </div>
           ) : (
             <div className="rounded-lg border border-border bg-surface-secondary px-6 py-14 text-center">
+              <BrandMark className="mx-auto mb-4 h-7 w-7 text-muted-foreground" />
               <p className="text-base font-medium text-foreground">Your inbox is quiet for now</p>
               <p className="mx-auto mt-2 max-w-[44ch] text-sm leading-relaxed text-muted-foreground">
                 Share your link with friends, teammates, or followers. New anonymous notes will

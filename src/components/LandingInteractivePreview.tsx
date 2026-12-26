@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import initialMessages from "@/message.json";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -18,69 +18,6 @@ const SEED_MESSAGES: PreviewMessage[] = initialMessages.map((msg, idx) => ({
   content: msg.content,
   received: msg.received,
 }));
-
-export function HeroRouteProof() {
-  const [copied, setCopied] = useState(false);
-  const sampleUrl = "secretalley.app/users/alex";
-
-  const handleCopy = () => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(`https://${sampleUrl}`).catch(() => {});
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  };
-
-  return (
-    <div className="mt-10 rounded-lg border border-border bg-background lg:mt-14">
-      <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between md:px-5">
-        <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-          <div className="flex shrink-0 items-center gap-2">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
-            <span className="text-[13px] font-medium whitespace-nowrap text-foreground">
-              Open for messages
-            </span>
-          </div>
-          <span className="hidden h-3.5 w-px bg-border sm:inline-block" aria-hidden="true" />
-          <span className="truncate text-[13px] text-muted-foreground">{sampleUrl}</span>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="xs"
-          onClick={handleCopy}
-          className="self-start sm:self-auto"
-        >
-          {copied ? (
-            <>
-              <Check className="size-3.5" />
-              Copied
-            </>
-          ) : (
-            <>
-              <Copy className="size-3.5" />
-              Copy link
-            </>
-          )}
-        </Button>
-      </div>
-
-      <div className="divide-y divide-border">
-        {SEED_MESSAGES.slice(0, 2).map((msg) => (
-          <div
-            key={msg.id}
-            className="flex flex-col gap-1 px-4 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 md:px-5"
-          >
-            <p className="text-[15px] leading-relaxed text-foreground">{msg.content}</p>
-            <span className="shrink-0 text-[12px] text-muted-foreground tabular-nums">
-              {msg.received}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export function LandingInteractivePreview() {
   const [messages, setMessages] = useState<PreviewMessage[]>(SEED_MESSAGES);
