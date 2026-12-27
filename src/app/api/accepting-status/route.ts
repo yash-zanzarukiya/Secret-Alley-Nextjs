@@ -28,7 +28,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function GET(request: Request) {
-  dbConnect();
+  await dbConnect();
   try {
     const session = await getServerSession(AuthOptions);
     const sessionUser = session?.user;

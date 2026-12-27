@@ -12,16 +12,20 @@ async function dbConnect(): Promise<void> {
     return;
   }
 
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error("MONGODB_URI environment variable is not defined");
+  }
+
+  const dbName = process.env.MONGODB_DB_NAME || "secret-alley";
+
   try {
-    const connectionObj = await mongoose.connect(
-      process.env.MONGODB_URI + "/truefeedback" || "",
-      {}
-    );
+    const connectionObj = await mongoose.connect(uri, { dbName });
     connection.isConnected = connectionObj.connections[0].readyState;
-    console.log("MONGODB CONNECTED...");
+    console.log(`MONGODB CONNECTED to ${dbName}...`);
   } catch (error) {
-    console.log("Database Connection Failed!!! : ", error);
-    process.exit(1);
+    console.error("Database Connection Failed!!! : ", error);
+    throw error;
   }
 }
 
